@@ -1,0 +1,34 @@
+services:
+  cacounter_app:
+    build:
+      context: .
+    env_file:
+      - .env
+    depends_on:
+      cacounter_base:
+        condition: service_healthy
+      cacounter_cache:
+        condition: service_started
+    restart: unless-stopped
+
+  cacounter_base:
+    image: mongo:8.0
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - cacounter_base_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  cacounter_cache:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+volumes:
+  cacounter_base_data:
