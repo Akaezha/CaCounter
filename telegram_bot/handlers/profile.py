@@ -376,7 +376,10 @@ async def _finish_alcohol_step(
         )
 
     text = "\n".join(lines)
-    keyboard = get_deficit_options_keyboard(len(options))
+    button_labels = [
+        f"{option.label} ({option.calories.calories:.0f} ккал)" for option in options
+    ]
+    keyboard = get_deficit_options_keyboard(button_labels)
     if isinstance(event, CallbackQuery):
         await event.message.edit_text(text, reply_markup=keyboard)
     else:

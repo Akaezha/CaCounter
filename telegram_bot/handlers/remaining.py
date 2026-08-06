@@ -183,8 +183,9 @@ async def callback_overrun_activity(
     for index, task in enumerate(tasks, start=1):
         lines.append(f"<b>{index}. {task.title}</b>\n{task.description}\n−{task.burn_kcal:.0f} ккал\n")
 
+    button_labels = [f"{task.title} (−{task.burn_kcal:.0f} ккал)" for task in tasks]
     await callback.message.edit_text(
-        "\n".join(lines), reply_markup=get_activity_options_keyboard(len(tasks))
+        "\n".join(lines), reply_markup=get_activity_options_keyboard(button_labels)
     )
 
 
