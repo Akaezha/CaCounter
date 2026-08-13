@@ -43,6 +43,7 @@ class AppSettings(BaseSettings):
     )
 
     log_level: str = "INFO"
+    food_bot_disabled: bool = False
     gemini: GeminiConfig
     mongo: MongoConfig = MongoConfig()
     redis: RedisConfig = RedisConfig()

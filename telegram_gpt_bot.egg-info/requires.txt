@@ -1,0 +1,13 @@
+aiogram<4.0,>=3.30
+google-genai<2.0,>=1.0
+pydantic<3.0,>=2.11
+pydantic-settings<3.0,>=2.10
+pymongo<5.0,>=4.15
+redis<6.0,>=5.2
+openai<2.0,>=1.55
+playwright<2.0,>=1.48
+openpyxl<4.0,>=3.1
+google-api-python-client<3.0,>=2.150
+google-auth<3.0,>=2.35
+google-auth-oauthlib<2.0,>=1.2
+aiohttp<4.0,>=3.10

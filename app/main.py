@@ -10,6 +10,9 @@ logger = get_logger(__name__)
 async def main() -> None:
     settings = get_app_settings()
     setup_logging(settings.log_level)
+    if settings.food_bot_disabled:
+        logger.info("FOOD_BOT_DISABLED is set, skipping food bot polling")
+        return
     await run_bot()
 
 

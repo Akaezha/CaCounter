@@ -13,3 +13,5 @@ htmlcov/
 .DS_Store
 .claude
 settings.json
+client_secret.json
+Noya/gdrive_token.json
