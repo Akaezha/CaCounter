@@ -1,3 +1,0 @@
-Noya
-app
-telegram_bot

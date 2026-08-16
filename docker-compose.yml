@@ -11,22 +11,6 @@ services:
         condition: service_started
     restart: unless-stopped
 
-  noya_bot:
-    build:
-      context: .
-      dockerfile: Noya/Dockerfile
-    env_file:
-      - .env
-    volumes:
-      - ./client_secret.json:/app/client_secret.json:ro
-      - ./Noya/gdrive_token.json:/app/Noya/gdrive_token.json
-    depends_on:
-      cacounter_base:
-        condition: service_healthy
-      cacounter_cache:
-        condition: service_started
-    restart: unless-stopped
-
   cacounter_base:
     image: mongo:8.0
     restart: unless-stopped
