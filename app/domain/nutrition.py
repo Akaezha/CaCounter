@@ -35,7 +35,7 @@ def bmi(weight_kg: float, height_cm: float) -> float:
 
 
 def body_frame(sex: Sex, wrist_cm: float, height_cm: float) -> BodyFrame:
-    """Индекс Соловьёва: рост / обхват запястья."""
+    """Solovyov index: height / wrist circumference."""
     index = height_cm / wrist_cm
     if sex == "male":
         if index > 10.4:
@@ -59,10 +59,10 @@ def body_fat_percent(
     height_cm: float,
     hip_cm: float | None = None,
 ) -> float:
-    """Формула US Navy (точная, с обхватом шеи).
+    """US Navy formula (the accurate one, using neck circumference).
 
-    Мужчины: 495 / (1.0324 - 0.19077*log10(waist-neck) + 0.15456*log10(height)) - 450
-    Женщины: 495 / (1.29579 - 0.35004*log10(waist+hip-neck) + 0.22100*log10(height)) - 450
+    Men: 495 / (1.0324 - 0.19077*log10(waist-neck) + 0.15456*log10(height)) - 450
+    Women: 495 / (1.29579 - 0.35004*log10(waist+hip-neck) + 0.22100*log10(height)) - 450
     """
     if sex == "male":
         return (
@@ -90,7 +90,7 @@ def body_fat_percent(
 
 
 def bmr(sex: Sex, weight_kg: float, height_cm: float, age: int) -> float:
-    """Mifflin-St Jeor."""
+    """Mifflin-St Jeor formula."""
     base = 10 * weight_kg + 6.25 * height_cm - 5 * age
     return base + 5 if sex == "male" else base - 161
 
@@ -140,18 +140,18 @@ class DeficitOption:
 def deficit_options(
     *, maintenance_calories: float, sex: Sex, bmr_value: float, wants_to_gain: bool
 ) -> list[DeficitOption]:
-    """Три стандартные точки дефицита/профицита, посчитанные кодом (не LLM)."""
+    """Three standard deficit/surplus points, calculated by code (not the LLM)."""
     if wants_to_gain:
         steps = [
-            ("Поддержание", 0),
-            ("Мягкий набор", -300),
-            ("Активный набор", -500),
+            ("Maintenance", 0),
+            ("Gentle bulk", -300),
+            ("Proper bulk", -500),
         ]
     else:
         steps = [
-            ("Мягкий дефицит", 300),
-            ("Средний дефицит", 500),
-            ("Поддержание", 0),
+            ("Gentle cut", 300),
+            ("Solid cut", 500),
+            ("Maintenance", 0),
         ]
 
     options = []

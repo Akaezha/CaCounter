@@ -5,7 +5,7 @@ or a text description (e.g. "cappuccino 500ml no sugar").
 
 Estimate the meal's nutrition and answer strictly as JSON with this shape:
 {
-  "description": "short human-readable description in Russian",
+  "description": "short human-readable description in English",
   "calories": number,
   "protein_g": number,
   "fat_g": number,

@@ -28,8 +28,8 @@ async def _reply_result(
         profile = await user_profile_repo.get_by_telegram_id(message.from_user.id)
         can_skip_alcohol = can_skip_alcohol_today(profile)
         await message.answer(
-            f"{result.text}\n\n⚠️ Вы вышли за дневную норму. "
-            f"На этой неделе больше активничаем или компенсируем дефицитом?",
+            f"{result.text}\n\n⚠️ You've gone over your daily budget. "
+            f"Fancy burning it off with some activity this week, or compensate with a deficit?",
             reply_markup=get_overrun_choice_keyboard(
                 can_add_task=True, can_skip_alcohol=can_skip_alcohol
             ),
@@ -54,7 +54,7 @@ async def handle_food_photo(
 
     photo = message.photo[-1]
     if photo.file_size is not None and photo.file_size > app_settings.limits.max_image_bytes:
-        await message.answer("Картинка слишком большая. Максимум 10 МБ.")
+        await message.answer("That image is too big. 10 MB max.")
         return
 
     await bot.send_chat_action(message.chat.id, ChatAction.TYPING)
@@ -73,7 +73,7 @@ async def handle_food_photo(
         )
     except Exception:
         logger.exception(f"Food photo processing failed telegram_user_id={user_id}")
-        await message.answer("Не получилось обработать фото. Попробуйте ещё раз.", reply_markup=get_menu_button())
+        await message.answer("Couldn't process that photo. Give it another go.", reply_markup=get_menu_button())
         return
 
     await _reply_result(message, result, user_profile_repo=user_profile_repo)
@@ -92,7 +92,7 @@ async def handle_food_voice(
         return
 
     if message.voice.duration > 120:
-        await message.answer("Голосовое слишком длинное. Максимум 2 минуты.")
+        await message.answer("That voice note's too long. 2 minutes max.")
         return
 
     await bot.send_chat_action(message.chat.id, ChatAction.TYPING)
@@ -108,7 +108,7 @@ async def handle_food_voice(
         )
     except Exception:
         logger.exception(f"Food voice processing failed telegram_user_id={user_id}")
-        await message.answer("Не получилось обработать голосовое. Попробуйте ещё раз.", reply_markup=get_menu_button())
+        await message.answer("Couldn't process that voice note. Give it another go.", reply_markup=get_menu_button())
         return
 
     await _reply_result(message, result, user_profile_repo=user_profile_repo)
@@ -132,7 +132,7 @@ async def handle_food_text(
         return
     if len(text) > app_settings.limits.max_text_length:
         await message.answer(
-            f"Текст слишком длинный. Максимум {app_settings.limits.max_text_length} символов."
+            f"That text's too long. {app_settings.limits.max_text_length} characters max."
         )
         return
 
@@ -142,7 +142,7 @@ async def handle_food_text(
         result = await food_log_service.process_text(user_id=user_id, text=text)
     except Exception:
         logger.exception(f"Food text processing failed telegram_user_id={user_id}")
-        await message.answer("Не получилось обработать сообщение. Попробуйте ещё раз.", reply_markup=get_menu_button())
+        await message.answer("Couldn't process that message. Give it another go.", reply_markup=get_menu_button())
         return
 
     await _reply_result(message, result, user_profile_repo=user_profile_repo)
@@ -158,7 +158,7 @@ async def callback_fix_food(callback: CallbackQuery, state: FSMContext, bot_sett
     await state.set_state(FoodCorrection.waiting_for_correction)
     await state.update_data(entry_id=entry_id)
     await callback.answer()
-    await callback.message.edit_text("Опишите, что это было на самом деле:")
+    await callback.message.edit_text("Tell us what it actually was:")
 
 
 @router.message(FoodCorrection.waiting_for_correction, F.text)
@@ -184,11 +184,11 @@ async def handle_food_correction(
         )
     except Exception:
         logger.exception(f"Food correction failed telegram_user_id={user_id}")
-        await message.answer("Не получилось исправить запись. Попробуйте ещё раз.", reply_markup=get_menu_button())
+        await message.answer("Couldn't fix that entry. Give it another go.", reply_markup=get_menu_button())
         return
 
     await state.clear()
-    await message.answer(f"Исправлено:\n\n{text}", reply_markup=get_fix_food_keyboard(entry_id))
+    await message.answer(f"Sorted:\n\n{text}", reply_markup=get_fix_food_keyboard(entry_id))
 
 
 @router.message(FoodCorrection.waiting_for_correction, F.voice)
@@ -204,7 +204,7 @@ async def handle_food_correction_voice(
         return
 
     if message.voice.duration > 120:
-        await message.answer("Голосовое слишком длинное. Максимум 2 минуты.")
+        await message.answer("That voice note's too long. 2 minutes max.")
         return
 
     data = await state.get_data()
@@ -224,8 +224,8 @@ async def handle_food_correction_voice(
         )
     except Exception:
         logger.exception(f"Food correction (voice) failed telegram_user_id={user_id}")
-        await message.answer("Не получилось исправить запись. Попробуйте ещё раз.", reply_markup=get_menu_button())
+        await message.answer("Couldn't fix that entry. Give it another go.", reply_markup=get_menu_button())
         return
 
     await state.clear()
-    await message.answer(f"Исправлено:\n\n{text}", reply_markup=get_fix_food_keyboard(entry_id))
+    await message.answer(f"Sorted:\n\n{text}", reply_markup=get_fix_food_keyboard(entry_id))

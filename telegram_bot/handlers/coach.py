@@ -28,8 +28,8 @@ async def callback_coach(
     await state.set_state(CoachDialog.waiting_for_ingredients)
     await callback.answer()
     await callback.message.edit_text(
-        "Что у вас есть? Напишите текстом, пришлите фото или видео холодильника, "
-        "или голосовое — подберу рецепт под ваш остаток БЖУ на сегодня.",
+        "What have you got in? Type it out, send a photo or video of your fridge, "
+        "or a voice note — we'll find a recipe that fits what's left of today's macros.",
         reply_markup=get_menu_button(),
     )
 
@@ -77,7 +77,7 @@ async def handle_ingredients_photo(
         )
     except Exception:
         logger.exception(f"Ingredient recognition (photo) failed telegram_user_id={user_id}")
-        await message.answer("Не получилось распознать продукты на фото. Попробуйте ещё раз.", reply_markup=get_menu_button())
+        await message.answer("Couldn't spot the ingredients in that photo. Give it another go.", reply_markup=get_menu_button())
         return
 
     await _reply_recipes(message, state, user_id, ingredients_text, coach_service)
@@ -96,7 +96,7 @@ async def handle_ingredients_video(
         return
 
     if message.video.duration > 60:
-        await message.answer("Видео слишком длинное. Максимум 60 секунд.")
+        await message.answer("That video's too long. 60 seconds max.")
         return
 
     await bot.send_chat_action(message.chat.id, ChatAction.TYPING)
@@ -110,7 +110,7 @@ async def handle_ingredients_video(
         )
     except Exception:
         logger.exception(f"Ingredient recognition (video) failed telegram_user_id={user_id}")
-        await message.answer("Не получилось распознать продукты на видео. Попробуйте ещё раз.", reply_markup=get_menu_button())
+        await message.answer("Couldn't spot the ingredients in that video. Give it another go.", reply_markup=get_menu_button())
         return
 
     await _reply_recipes(message, state, user_id, ingredients_text, coach_service)
@@ -139,7 +139,7 @@ async def handle_ingredients_video_note(
         )
     except Exception:
         logger.exception(f"Ingredient recognition (video note) failed telegram_user_id={user_id}")
-        await message.answer("Не получилось распознать продукты на видео. Попробуйте ещё раз.", reply_markup=get_menu_button())
+        await message.answer("Couldn't spot the ingredients in that video note. Give it another go.", reply_markup=get_menu_button())
         return
 
     await _reply_recipes(message, state, user_id, ingredients_text, coach_service)
@@ -158,7 +158,7 @@ async def handle_ingredients_voice(
         return
 
     if message.voice.duration > 120:
-        await message.answer("Голосовое слишком длинное. Максимум 2 минуты.")
+        await message.answer("That voice note's too long. 2 minutes max.")
         return
 
     await bot.send_chat_action(message.chat.id, ChatAction.TYPING)
@@ -172,7 +172,7 @@ async def handle_ingredients_voice(
         )
     except Exception:
         logger.exception(f"Ingredient recognition (voice) failed telegram_user_id={user_id}")
-        await message.answer("Не получилось распознать продукты в голосовом. Попробуйте ещё раз.", reply_markup=get_menu_button())
+        await message.answer("Couldn't spot the ingredients in that voice note. Give it another go.", reply_markup=get_menu_button())
         return
 
     await _reply_recipes(message, state, user_id, ingredients_text, coach_service)
@@ -189,7 +189,7 @@ async def _reply_recipes(
         answer = await coach_service.suggest_recipes(user_id=user_id, ingredients_text=ingredients_text)
     except Exception:
         logger.exception(f"Recipe suggestion failed telegram_user_id={user_id}")
-        await message.answer("Не получилось подобрать рецепт. Попробуйте ещё раз.", reply_markup=get_menu_button())
+        await message.answer("Couldn't put a recipe together. Give it another go.", reply_markup=get_menu_button())
         return
 
     await state.clear()
@@ -199,6 +199,6 @@ async def _reply_recipes(
 @router.message(CoachDialog.waiting_for_ingredients)
 async def handle_ingredients_invalid(message: Message) -> None:
     await message.answer(
-        "Пришлите, пожалуйста, текст, фото, видео или голосовое с продуктами.",
+        "Send us the ingredients as text, a photo, a video, or a voice note.",
         reply_markup=get_menu_button(),
     )

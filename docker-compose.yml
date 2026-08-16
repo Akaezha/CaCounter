@@ -1,3 +1,9 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   cacounter_app:
     build:
@@ -10,6 +16,7 @@ services:
       cacounter_cache:
         condition: service_started
     restart: unless-stopped
+    logging: *default-logging
 
   cacounter_base:
     image: mongo:8.0
@@ -23,12 +30,14 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+    logging: *default-logging
 
   cacounter_cache:
     image: redis:7-alpine
     restart: unless-stopped
     ports:
       - "127.0.0.1:6379:6379"
+    logging: *default-logging
 
 volumes:
   cacounter_base_data:

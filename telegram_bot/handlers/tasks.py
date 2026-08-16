@@ -29,12 +29,12 @@ async def callback_task_card(
     profile = await user_profile_repo.get_by_telegram_id(user_id)
     task = next((t for t in (profile or {}).get("active_tasks", []) if t.get("code") == code), None)
     if task is None:
-        await callback.answer("Задание уже неактуально.", show_alert=True)
+        await callback.answer("That task isn't around anymore.", show_alert=True)
         return
 
     await callback.answer()
     await callback.message.edit_text(
-        f"<b>{task['title']}</b>\n\n{task['description']}\n\n−{task['burn_kcal']:.0f} ккал",
+        f"<b>{task['title']}</b>\n\n{task['description']}\n\n−{task['burn_kcal']:.0f} kcal",
         reply_markup=get_task_card_keyboard(code),
     )
 
@@ -53,7 +53,7 @@ async def callback_task_done(
     code = callback.data.split(":", 1)[1]
     task = await user_profile_repo.remove_active_task(user_id, code)
     if task is None:
-        await callback.answer("Задание уже неактуально.", show_alert=True)
+        await callback.answer("That task isn't around anymore.", show_alert=True)
         return
 
     today = datetime.now(UTC).date().isoformat()
@@ -62,9 +62,9 @@ async def callback_task_done(
     )
     logger.info(f"Activity task completed telegram_user_id={user_id} code={code}")
 
-    await callback.answer("Готово! 🎉")
+    await callback.answer("Sorted! 🎉")
     profile = await user_profile_repo.get_by_telegram_id(user_id)
     await callback.message.edit_text(
-        f"Отлично, задание «{task['title']}» выполнено — вернули {task['burn_kcal']:.0f} ккал в норму сегодня.",
+        f"Nice one, “{task['title']}” done — added {task['burn_kcal']:.0f} kcal back to today's budget.",
         reply_markup=get_main_menu(profile.get("active_tasks", [])),
     )

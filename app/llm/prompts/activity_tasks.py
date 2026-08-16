@@ -11,14 +11,14 @@ each into a short, playful task description with a realistic burn_kcal for its e
 Answer strictly as a JSON array, no extra text, with this shape:
 [
   {
-    "title": "the candidate's title, in Russian, may lightly rephrase for flavor",
-    "description": "1-2 sentences in Russian describing exactly what to do",
+    "title": "the candidate's title, in English, may lightly rephrase for flavor",
+    "description": "1-2 sentences in English describing exactly what to do",
     "burn_kcal": number
   }
 ]
 
 Rules:
-- Reply in Russian.
+- Reply in English, casual British tone.
 - Pick 3 candidates from different categories when possible — don't repeat the same idea.
 - Each task must be realistic for a few minutes of effort — don't inflate numbers.
 - The three burn_kcal values together should roughly cover the target given to you, but each

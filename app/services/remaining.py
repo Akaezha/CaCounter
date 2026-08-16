@@ -11,7 +11,7 @@ from app.logger import get_logger
 logger = get_logger(__name__)
 
 NOT_FILLED_MESSAGE = (
-    "Сначала заполните «Мои данные» — без этого не получится посчитать остаток."
+    "Fill in “My data” first — can't work out what's left without it."
 )
 
 
@@ -37,26 +37,26 @@ class RemainingService:
 
         day_summary = snapshot.day_summary
         lines = [
-            "<b>Что я ем — сегодня</b>\n",
-            f"Съедено: {day_summary['total_calories']:.0f} / {snapshot.effective_target_calories:.0f} ккал",
-            f"Осталось: {snapshot.remaining_calories:.0f} ккал\n",
-            f"Белки: осталось {snapshot.remaining_protein_g:.0f} г",
-            f"Жиры: осталось {snapshot.remaining_fat_g:.0f} г",
-            f"Углеводы: осталось {snapshot.remaining_carbs_g:.0f} г",
+            "<b>What I'm eating — today</b>\n",
+            f"Eaten: {day_summary['total_calories']:.0f} / {snapshot.effective_target_calories:.0f} kcal",
+            f"Left: {snapshot.remaining_calories:.0f} kcal\n",
+            f"Protein: {snapshot.remaining_protein_g:.0f} g left",
+            f"Fat: {snapshot.remaining_fat_g:.0f} g left",
+            f"Carbs: {snapshot.remaining_carbs_g:.0f} g left",
         ]
 
         if day_summary["entries_count"]:
-            lines.append("\n<b>Сегодня съедено:</b>")
+            lines.append("\n<b>Logged today:</b>")
             for entry in day_summary["entries"]:
-                lines.append(f"• {entry.get('description', 'Приём пищи')}")
+                lines.append(f"• {entry.get('description', 'Meal')}")
         else:
-            lines.append("\nСегодня записей о еде ещё нет.")
+            lines.append("\nNo food logged yet today.")
 
         active_tasks = snapshot.profile.get("active_tasks", [])
         if active_tasks:
-            lines.append("\n<b>Активные задания на активность:</b>")
+            lines.append("\n<b>Active tasks:</b>")
             for task in active_tasks:
-                lines.append(f"• {task.get('title')} (−{task.get('burn_kcal', 0):.0f} ккал)")
+                lines.append(f"• {task.get('title')} (−{task.get('burn_kcal', 0):.0f} kcal)")
 
         logger.info(
             f"Remaining calories computed telegram_user_id={user_id} "
@@ -71,7 +71,7 @@ class RemainingService:
 
         week_summary = await self._food_logs.get_week_summary(user_id)
         if week_summary["entries_count"] == 0:
-            return "За последние 7 дней записей о еде пока нет — анализировать нечего."
+            return "No food logged in the last 7 days — nothing to analyse yet."
 
         entries = [
             {

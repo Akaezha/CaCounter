@@ -52,13 +52,13 @@ async def callback_weekly_analysis(
         return
 
     await callback.answer()
-    await callback.message.edit_text("Считаю анализ недели…")
+    await callback.message.edit_text("Crunching your week…")
     try:
         text = await remaining_service.get_analysis_text(user_id=user_id)
     except Exception:
         logger.exception(f"Weekly analysis failed telegram_user_id={user_id}")
         await callback.message.edit_text(
-            "Не получилось построить анализ недели. Попробуйте позже.",
+            "Couldn't put together the weekly analysis. Try again later.",
             reply_markup=get_menu_button(),
         )
         return
@@ -95,8 +95,8 @@ async def callback_overrun_deficit(
     logger.info(f"Overrun compensated via deficit telegram_user_id={user_id} per_day={per_day:.0f}")
 
     await callback.message.edit_text(
-        f"Хорошо, компенсируем дефицитом: на следующие {deficit_ledger.OVERRUN_SPREAD_DAYS} дня "
-        f"норма будет на {per_day:.0f} ккал ниже.",
+        f"Sound, we'll spread it out: for the next {deficit_ledger.OVERRUN_SPREAD_DAYS} days "
+        f"your budget will be {per_day:.0f} kcal lower.",
         reply_markup=get_menu_button(),
     )
 
@@ -122,7 +122,7 @@ async def callback_overrun_skip_alcohol(
     profile = snapshot.profile
     if not can_skip_alcohol_today(profile):
         await callback.message.edit_text(
-            "Эта компенсация уже использована сегодня.", reply_markup=get_menu_button()
+            "That compensation's already been used today.", reply_markup=get_menu_button()
         )
         return
 
@@ -134,7 +134,7 @@ async def callback_overrun_skip_alcohol(
     logger.info(f"Overrun compensated via alcohol skip telegram_user_id={user_id} alcohol_kcal={alcohol_kcal:.0f}")
 
     await callback.message.edit_text(
-        f"Отлично! Засчитали вашу дневную алкогольную квоту в норму: +{alcohol_kcal:.0f} ккал на сегодня.",
+        f"Nice one! Added your daily drinks allowance back to your budget: +{alcohol_kcal:.0f} kcal for today.",
         reply_markup=get_menu_button(),
     )
 
@@ -166,7 +166,7 @@ async def callback_overrun_activity(
     except Exception:
         logger.exception(f"Activity tasks request failed telegram_user_id={user_id}")
         await callback.message.edit_text(
-            "Не получилось придумать задания. Попробуйте компенсировать дефицитом.",
+            "Couldn't come up with any tasks. Try compensating with a deficit instead.",
             reply_markup=get_menu_button(),
         )
         return
@@ -179,11 +179,11 @@ async def callback_overrun_activity(
     )
     await user_profile_repo.set_pending_overrun_choice(user_id, False)
 
-    lines = ["<b>Выберите задание:</b>\n"]
+    lines = ["<b>Pick a task:</b>\n"]
     for index, task in enumerate(tasks, start=1):
-        lines.append(f"<b>{index}. {task.title}</b>\n{task.description}\n−{task.burn_kcal:.0f} ккал\n")
+        lines.append(f"<b>{index}. {task.title}</b>\n{task.description}\n−{task.burn_kcal:.0f} kcal\n")
 
-    button_labels = [f"{task.title} (−{task.burn_kcal:.0f} ккал)" for task in tasks]
+    button_labels = [f"{task.title} (−{task.burn_kcal:.0f} kcal)" for task in tasks]
     await callback.message.edit_text(
         "\n".join(lines), reply_markup=get_activity_options_keyboard(button_labels)
     )
@@ -221,6 +221,6 @@ async def callback_activity_pick(
     )
     await callback.answer()
     await callback.message.edit_text(
-        f"Задание добавлено: <b>{chosen['title']}</b>\nОно будет висеть в меню, пока не отметите «Готово».",
+        f"Task added: <b>{chosen['title']}</b>\nIt'll sit in the menu until you mark it “Done”.",
         reply_markup=get_menu_button(),
     )

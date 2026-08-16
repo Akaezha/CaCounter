@@ -32,7 +32,7 @@ async def cmd_start(
         return
     await state.clear()
     tasks = await _active_tasks(user_id, user_profile_repo)
-    await message.answer("Выберите действие:", reply_markup=get_main_menu(tasks))
+    await message.answer("What'll it be?", reply_markup=get_main_menu(tasks))
 
 
 @router.message(Command("reset_all"))
@@ -53,7 +53,7 @@ async def cmd_reset_all(
     logger.info(f"User data fully reset telegram_user_id={user_id}")
 
     await message.answer(
-        "Все ваши данные удалены. Начинаем заново — жмите /start.",
+        "All your data's been wiped. Starting fresh — hit /start.",
         reply_markup=get_main_menu([]),
     )
 
@@ -72,4 +72,4 @@ async def callback_menu(
     await state.clear()
     await callback.answer()
     tasks = await _active_tasks(user_id, user_profile_repo)
-    await callback.message.edit_text("Выберите действие:", reply_markup=get_main_menu(tasks))
+    await callback.message.edit_text("What'll it be?", reply_markup=get_main_menu(tasks))

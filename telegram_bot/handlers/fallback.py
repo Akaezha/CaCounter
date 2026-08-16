@@ -17,9 +17,9 @@ async def handle_unmatched_callback(callback: CallbackQuery, state: FSMContext) 
         f"Unmatched callback telegram_user_id={callback.from_user.id if callback.from_user else None} "
         f"data={callback.data!r} fsm_state={current_state!r}"
     )
-    await callback.answer("Эта кнопка уже неактуальна, откройте меню заново.", show_alert=True)
+    await callback.answer("That button's gone stale, open the menu again.", show_alert=True)
     if callback.message:
-        await callback.message.answer("Выберите действие:", reply_markup=get_main_menu())
+        await callback.message.answer("What'll it be?", reply_markup=get_main_menu())
 
 
 @router.message()
@@ -29,4 +29,4 @@ async def handle_unmatched_message(message: Message, state: FSMContext) -> None:
         f"Unmatched message telegram_user_id={message.from_user.id if message.from_user else None} "
         f"content_type={message.content_type!r} fsm_state={current_state!r}"
     )
-    await message.answer("Не понял сообщение. Выберите действие:", reply_markup=get_main_menu())
+    await message.answer("Didn't quite catch that. What'll it be?", reply_markup=get_main_menu())

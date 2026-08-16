@@ -191,8 +191,8 @@ class FoodLogService:
 def _format_estimate(estimate: FoodEstimate) -> str:
     return (
         f"<b>{estimate.description}</b>\n\n"
-        f"Калории: {estimate.calories:.0f} ккал\n"
-        f"Белки: {estimate.protein_g:.0f} г\n"
-        f"Жиры: {estimate.fat_g:.0f} г\n"
-        f"Углеводы: {estimate.carbs_g:.0f} г"
+        f"Calories: {estimate.calories:.0f} kcal\n"
+        f"Protein: {estimate.protein_g:.0f} g\n"
+        f"Fat: {estimate.fat_g:.0f} g\n"
+        f"Carbs: {estimate.carbs_g:.0f} g"
     )

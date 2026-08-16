@@ -24,9 +24,9 @@ logger = get_logger(__name__)
 
 router = Router(name=__name__)
 
-SEX_LABELS = {"male": "Мужской", "female": "Женский"}
-ACTIVITY_LABELS = {"low": "Низкая", "medium": "Средняя", "high": "Высокая"}
-ALCOHOL_LABELS = {"beer": "Пиво", "wine": "Вино", "spirits": "Крепкое"}
+SEX_LABELS = {"male": "Male", "female": "Female"}
+ACTIVITY_LABELS = {"low": "Low", "medium": "Medium", "high": "High"}
+ALCOHOL_LABELS = {"beer": "Beer", "wine": "Wine", "spirits": "Spirits"}
 
 
 def _parse_positive_float(text: str, *, min_value: float, max_value: float) -> float | None:
@@ -56,7 +56,7 @@ def is_weight_overdue(profile: dict) -> bool:
 
 async def _start_survey(callback: CallbackQuery, state: FSMContext) -> None:
     await state.set_state(ProfileSurvey.waiting_for_sex)
-    await callback.message.edit_text("Укажите ваш пол:", reply_markup=get_sex_keyboard())
+    await callback.message.edit_text("What's your sex?", reply_markup=get_sex_keyboard())
 
 
 def render_profile_text(profile: dict) -> str:
@@ -64,57 +64,57 @@ def render_profile_text(profile: dict) -> str:
     banner = ""
     if overdue:
         days = (datetime.now(UTC) - profile["expires_on"]).days
-        banner = f"⚠️ Обновите вес — прошло {days} дн. с последнего обновления\n\n"
+        banner = f"⚠️ Time to update your weight — it's been {days} days since last time\n\n"
 
     alcohol_types = profile.get("alcohol_types") or []
     alcohol_kcal = profile.get("alcohol_kcal_per_day", 0.0)
-    alcohol_line = "не пью"
+    alcohol_line = "doesn't drink"
     if alcohol_types:
         labels = ", ".join(ALCOHOL_LABELS.get(t, t) for t in alcohol_types)
         alcohol_line = (
-            f"{labels}, {profile.get('alcohol_volume_ml', 0):.0f} мл "
-            f"{profile.get('alcohol_frequency_per_week', 0):.0f} раз/нед "
-            f"(в среднем {alcohol_kcal:.0f} ккал/сутки)"
+            f"{labels}, {profile.get('alcohol_volume_ml', 0):.0f} ml "
+            f"{profile.get('alcohol_frequency_per_week', 0):.0f} times/week "
+            f"(averaging {alcohol_kcal:.0f} kcal/day)"
         )
 
     food_calories = profile["target_calories"]
     budget_calories = food_calories + alcohol_kcal
-    breakdown_line = f"<b>Бюджет на день: {budget_calories:.0f} ккал/сутки</b>\n"
+    breakdown_line = f"<b>Daily budget: {budget_calories:.0f} kcal/day</b>\n"
     if alcohol_kcal > 0:
-        breakdown_line += f"На еду: {food_calories:.0f} ккал + на алкоголь: {alcohol_kcal:.0f} ккал\n"
+        breakdown_line += f"For food: {food_calories:.0f} kcal + for drinks: {alcohol_kcal:.0f} kcal\n"
     else:
-        breakdown_line = f"<b>Целевая калорийность: {food_calories:.0f} ккал/сутки</b>\n"
+        breakdown_line = f"<b>Target calories: {food_calories:.0f} kcal/day</b>\n"
 
     clamp_warning = ""
     if profile.get("deficit_was_clamped"):
         clamp_warning = (
-            f"⚠️ Запрошенный дефицит был слишком большим — ограничили бюджет, "
-            f"чтобы не уйти ниже безопасного минимума {profile.get('safe_floor_calories', 0):.0f} ккал.\n\n"
+            f"⚠️ The deficit you asked for was a bit much — capped your budget "
+            f"so it doesn't drop below the safe minimum of {profile.get('safe_floor_calories', 0):.0f} kcal.\n\n"
         )
     elif alcohol_kcal > 0 and food_calories < profile.get("bmr", 0):
         lighter_alcohol = alcohol_kcal / 2
         breakdown_line += (
-            f"⚠️ Алкоголь съедает большую часть бюджета — на еду остаётся мало. "
-            f"Это ваш выбор, дефицит тут ни при чём: сократите порцию вдвое — "
-            f"и на еду освободится ещё ~{lighter_alcohol:.0f} ккал.\n"
+            f"⚠️ Drinks are eating up most of the budget, so not much is left for food. "
+            f"That's your call, nothing to do with the deficit — halve the portion "
+            f"and you'll free up another ~{lighter_alcohol:.0f} kcal for food.\n"
         )
 
     return (
-        f"{banner}<b>Мои данные</b>\n\n"
-        f"Пол: {SEX_LABELS.get(profile['sex'], profile['sex'])}\n"
-        f"Рост: {profile['height_cm']:.0f} см\n"
-        f"Вес: {profile['weight_kg']:.1f} кг\n"
-        f"Возраст: {profile['age']}\n"
-        f"Активность: {ACTIVITY_LABELS.get(profile['activity_level'], profile['activity_level'])}\n"
-        f"Желаемый вес: {profile['target_weight_kg']:.1f} кг\n"
-        f"Алкоголь: {alcohol_line}\n\n"
-        f"BMR: {profile['bmr']:.0f} ккал, поддержание (TDEE): {profile['tdee']:.0f} ккал\n"
-        f"Выбранный дефицит: {profile['deficit_kcal_per_day']:.0f} ккал/сутки\n\n"
+        f"{banner}<b>My data</b>\n\n"
+        f"Sex: {SEX_LABELS.get(profile['sex'], profile['sex'])}\n"
+        f"Height: {profile['height_cm']:.0f} cm\n"
+        f"Weight: {profile['weight_kg']:.1f} kg\n"
+        f"Age: {profile['age']}\n"
+        f"Activity: {ACTIVITY_LABELS.get(profile['activity_level'], profile['activity_level'])}\n"
+        f"Target weight: {profile['target_weight_kg']:.1f} kg\n"
+        f"Alcohol: {alcohol_line}\n\n"
+        f"BMR: {profile['bmr']:.0f} kcal, maintenance (TDEE): {profile['tdee']:.0f} kcal\n"
+        f"Chosen deficit: {profile['deficit_kcal_per_day']:.0f} kcal/day\n\n"
         f"{clamp_warning}"
         f"{breakdown_line}"
-        f"Белки: {profile['target_protein_g']:.0f} г, "
-        f"Жиры: {profile['target_fat_g']:.0f} г, "
-        f"Углеводы: {profile['target_carbs_g']:.0f} г"
+        f"Protein: {profile['target_protein_g']:.0f} g, "
+        f"Fat: {profile['target_fat_g']:.0f} g, "
+        f"Carbs: {profile['target_carbs_g']:.0f} g"
     )
 
 
@@ -157,40 +157,40 @@ async def handle_sex(callback: CallbackQuery, state: FSMContext) -> None:
     await state.update_data(sex=sex)
     await state.set_state(ProfileSurvey.waiting_for_height)
     await callback.answer()
-    await callback.message.edit_text("Введите ваш рост в см (например: 175):")
+    await callback.message.edit_text("What's your height in cm (e.g. 175)?")
 
 
 @router.message(ProfileSurvey.waiting_for_height, F.text)
 async def handle_height(message: Message, state: FSMContext) -> None:
     value = _parse_positive_float(message.text, min_value=100, max_value=250)
     if value is None:
-        await message.answer("Введите рост числом от 100 до 250 см.")
+        await message.answer("Give us your height as a number between 100 and 250 cm.")
         return
     await state.update_data(height_cm=value)
     await state.set_state(ProfileSurvey.waiting_for_weight)
-    await message.answer("Введите ваш текущий вес в кг (например: 70.5):")
+    await message.answer("What's your current weight in kg (e.g. 70.5)?")
 
 
 @router.message(ProfileSurvey.waiting_for_weight, F.text)
 async def handle_weight(message: Message, state: FSMContext) -> None:
     value = _parse_positive_float(message.text, min_value=30, max_value=300)
     if value is None:
-        await message.answer("Введите вес числом от 30 до 300 кг.")
+        await message.answer("Give us your weight as a number between 30 and 300 kg.")
         return
     await state.update_data(weight_kg=value)
     await state.set_state(ProfileSurvey.waiting_for_age)
-    await message.answer("Введите ваш возраст (полных лет):")
+    await message.answer("How old are you?")
 
 
 @router.message(ProfileSurvey.waiting_for_age, F.text)
 async def handle_age(message: Message, state: FSMContext) -> None:
     value = _parse_age(message.text)
     if value is None:
-        await message.answer("Введите возраст числом от 10 до 120 лет.")
+        await message.answer("Give us your age as a number between 10 and 120.")
         return
     await state.update_data(age=value)
     await state.set_state(ProfileSurvey.waiting_for_activity)
-    await message.answer("Выберите уровень активности:", reply_markup=get_activity_keyboard())
+    await message.answer("Pick your activity level:", reply_markup=get_activity_keyboard())
 
 
 @router.callback_query(ProfileSurvey.waiting_for_activity, F.data.startswith("profile_activity:"))
@@ -199,19 +199,19 @@ async def handle_activity(callback: CallbackQuery, state: FSMContext) -> None:
     await state.update_data(activity_level=activity_level)
     await state.set_state(ProfileSurvey.waiting_for_target_weight)
     await callback.answer()
-    await callback.message.edit_text("Введите желаемый вес в кг:")
+    await callback.message.edit_text("What's your target weight in kg?")
 
 
 @router.message(ProfileSurvey.waiting_for_target_weight, F.text)
 async def handle_target_weight(message: Message, state: FSMContext) -> None:
     value = _parse_positive_float(message.text, min_value=30, max_value=300)
     if value is None:
-        await message.answer("Введите желаемый вес числом от 30 до 300 кг.")
+        await message.answer("Give us your target weight as a number between 30 and 300 kg.")
         return
     await state.update_data(target_weight_kg=value, alcohol_types=[])
     await state.set_state(ProfileSurvey.waiting_for_alcohol_type)
     await message.answer(
-        "Какой алкоголь пьёте? Можно выбрать несколько, потом нажмите «Готово».",
+        "What do you drink? Pick as many as you like, then hit “Done”.",
         reply_markup=get_alcohol_type_keyboard([]),
     )
 
@@ -235,10 +235,10 @@ async def handle_alcohol_type(
 
     if choice == "done":
         if not selected:
-            await callback.answer("Выберите хотя бы один тип или «Не пью».", show_alert=True)
+            await callback.answer("Pick at least one type, or “I don't drink”.", show_alert=True)
             return
         await state.set_state(ProfileSurvey.waiting_for_alcohol_frequency)
-        await callback.message.edit_text("Сколько раз в неделю в среднем выпиваете?")
+        await callback.message.edit_text("How many times a week do you drink, on average?")
         return
 
     if choice in selected:
@@ -247,7 +247,7 @@ async def handle_alcohol_type(
         selected.append(choice)
     await state.update_data(alcohol_types=selected)
     await callback.message.edit_text(
-        "Какой алкоголь пьёте? Можно выбрать несколько, потом нажмите «Готово».",
+        "What do you drink? Pick as many as you like, then hit “Done”.",
         reply_markup=get_alcohol_type_keyboard(selected),
     )
 
@@ -256,11 +256,11 @@ async def handle_alcohol_type(
 async def handle_alcohol_frequency(message: Message, state: FSMContext) -> None:
     value = _parse_positive_float(message.text, min_value=0, max_value=21)
     if value is None:
-        await message.answer("Введите число раз в неделю от 0 до 21.")
+        await message.answer("Give us a number of times per week between 0 and 21.")
         return
     await state.update_data(alcohol_frequency_per_week=value)
     await state.set_state(ProfileSurvey.waiting_for_alcohol_volume)
-    await message.answer("Сколько мл за раз (например: 500 для пива, 150 для вина)?")
+    await message.answer("How many ml per drink (e.g. 500 for a beer, 150 for wine)?")
 
 
 @router.message(ProfileSurvey.waiting_for_alcohol_volume, F.text)
@@ -269,7 +269,7 @@ async def handle_alcohol_volume(
 ) -> None:
     value = _parse_positive_float(message.text, min_value=0, max_value=5000)
     if value is None:
-        await message.answer("Введите объём в мл числом от 0 до 5000.")
+        await message.answer("Give us a volume in ml between 0 and 5000.")
         return
     await state.update_data(alcohol_volume_ml=value)
     await _finish_alcohol_step(message, state, gemini_client)
@@ -300,10 +300,10 @@ async def _finish_alcohol_step(
     else:
         alcohol_kcal = 0.0
 
-    # Дефицит считаем от полного TDEE (без вычета алкоголя) — safe floor защищает
-    # общий бюджет калорий, а не то, сколько из него уходит на еду. Алкоголь вычитаем
-    # из уже посчитанного бюджета отдельно, ниже, без повторного клэмпа: если человек
-    # пьёт много, на еду остаётся мало — это его выбор, а не баг расчёта.
+    # We calculate the deficit from the full TDEE (before subtracting alcohol) — the safe
+    # floor protects the overall calorie budget, not how much of it goes on food. Alcohol
+    # gets subtracted from the already-calculated budget separately, below, without a second
+    # clamp: if someone drinks a lot, less is left for food — that's their choice, not a bug.
     await state.update_data(
         bmr=bmr_value,
         tdee=tdee,
@@ -336,12 +336,12 @@ async def _finish_alcohol_step(
     lines = []
     if alcohol_was_clamped:
         lines.append(
-            "🍻 Это многовато алкоголя — заложили максимум ~30% от нормы, иначе будет тяжело.\n"
+            "🍻 That's quite a lot of drinking — capped it at roughly ~30% of your budget, otherwise it'd be rough.\n"
         )
     elif alcohol_kcal > 0:
-        lines.append(f"🍻 Учли ваш алкоголь: −{alcohol_kcal:.0f} ккал/сутки, пейте свою норму спокойно.\n")
+        lines.append(f"🍻 Factored in your drinking: −{alcohol_kcal:.0f} kcal/day, enjoy it as normal.\n")
 
-    lines.append("<b>Выберите вариант дефицита:</b>\n")
+    lines.append("<b>Pick your deficit plan:</b>\n")
 
     comments_by_label: dict[str, str] = {}
     try:
@@ -363,21 +363,21 @@ async def _finish_alcohol_step(
     for index, option in enumerate(options, start=1):
         note = comments_by_label.get(option.label, "")
         clamp_note = (
-            f"⚠️ Ограничено безопасным минимумом {option.calories.safe_floor:.0f} ккал\n"
+            f"⚠️ Capped at the safe minimum of {option.calories.safe_floor:.0f} kcal\n"
             if option.calories.was_clamped
             else ""
         )
         lines.append(
-            f"<b>Вариант {index}: {option.label}</b>\n"
-            f"{option.calories.calories:.0f} ккал/сутки, "
-            f"темп ~{option.rate_kg_per_month:.1f} кг/мес\n"
+            f"<b>Option {index}: {option.label}</b>\n"
+            f"{option.calories.calories:.0f} kcal/day, "
+            f"pace ~{option.rate_kg_per_month:.1f} kg/month\n"
             f"{clamp_note}"
             f"{note}\n"
         )
 
     text = "\n".join(lines)
     button_labels = [
-        f"{option.label} ({option.calories.calories:.0f} ккал)" for option in options
+        f"{option.label} ({option.calories.calories:.0f} kcal)" for option in options
     ]
     keyboard = get_deficit_options_keyboard(button_labels)
     if isinstance(event, CallbackQuery):
@@ -399,9 +399,9 @@ async def _save_profile(
     safe_floor_calories: float = 0.0,
 ) -> None:
     alcohol_kcal = data.get("alcohol_kcal_per_day", 0.0)
-    # budget_calories = TDEE минус дефицит, зажатый безопасным минимумом — это то, что
-    # человек может съесть+выпить за день. Алкоголь вычитаем уже отсюда, без повторного
-    # клэмпа: если алкоголя много, на еду останется мало — это выбор пользователя.
+    # budget_calories = TDEE minus the deficit, clamped to the safe minimum — this is what
+    # someone can eat+drink in a day. Alcohol is subtracted from that already, without a
+    # second clamp: if they drink a lot, less is left for food — that's their choice.
     food_calories = max(budget_calories - alcohol_kcal, 0.0)
     protein_g, fat_g, carbs_g = nutrition.macros_from_calories(food_calories)
 
@@ -453,7 +453,7 @@ async def handle_deficit_choice(
     if choice == "custom":
         await state.set_state(ProfileSurvey.waiting_for_custom_deficit)
         await callback.message.edit_text(
-            "Введите желаемый дефицит в ккал/сутки (0 — поддержание, положительное число — дефицит):"
+            "What deficit do you want in kcal/day (0 = maintenance, a positive number = deficit)?"
         )
         return
 
@@ -489,7 +489,7 @@ async def handle_custom_deficit(
 
     value = _parse_positive_float(message.text, min_value=-1000, max_value=1500)
     if value is None:
-        await message.answer("Введите дефицит числом от -1000 (профицит) до 1500 ккал.")
+        await message.answer("Give us a deficit between -1000 (surplus) and 1500 kcal.")
         return
 
     data = await state.get_data()
@@ -516,7 +516,7 @@ async def callback_update_weight(callback: CallbackQuery, state: FSMContext, bot
         return
     await callback.answer()
     await state.set_state(WeightUpdate.waiting_for_weight)
-    await callback.message.edit_text("Введите ваш текущий вес в кг:")
+    await callback.message.edit_text("What's your current weight in kg?")
 
 
 @router.message(WeightUpdate.waiting_for_weight, F.text)
@@ -531,12 +531,12 @@ async def handle_weight_update(
 
     value = _parse_positive_float(message.text, min_value=30, max_value=300)
     if value is None:
-        await message.answer("Введите вес числом от 30 до 300 кг.")
+        await message.answer("Give us your weight as a number between 30 and 300 kg.")
         return
 
     profile = await user_profile_repo.get_by_telegram_id(user_id)
     if profile is None:
-        await message.answer("Сначала заполните «Мои данные».", reply_markup=get_main_menu())
+        await message.answer("Fill in “My data” first.", reply_markup=get_main_menu())
         await state.clear()
         return
 

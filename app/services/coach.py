@@ -10,7 +10,7 @@ from app.logger import get_logger
 
 logger = get_logger(__name__)
 
-NOT_FILLED_MESSAGE = "Сначала заполните «Мои данные» — иначе не получится подобрать рецепт под вашу норму."
+NOT_FILLED_MESSAGE = "Fill in “My data” first — otherwise we can't match a recipe to your budget."
 
 
 class CoachService:

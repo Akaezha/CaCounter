@@ -32,7 +32,7 @@ def parse_food_estimate(raw_text: str) -> FoodEstimate:
         raise RuntimeError("Model returned a non-JSON food estimate")
 
     return FoodEstimate(
-        description=str(data.get("description", "")).strip() or "Приём пищи",
+        description=str(data.get("description", "")).strip() or "Meal",
         calories=float(data.get("calories", 0)),
         protein_g=float(data.get("protein_g", 0)),
         fat_g=float(data.get("fat_g", 0)),
@@ -69,7 +69,7 @@ def parse_plan_options(
         clamped_calories = min(max(calories, min_calories), max_calories)
         options.append(
             PlanOption(
-                label=str(item.get("label", "")).strip() or "Вариант",
+                label=str(item.get("label", "")).strip() or "Option",
                 calories=clamped_calories,
                 rate_kg_per_month=float(item.get("rate_kg_per_month", 0)),
                 note=str(item.get("note", "")).strip(),
@@ -101,7 +101,7 @@ def parse_activity_tasks(raw_text: str) -> list[ActivityTask]:
         tasks.append(
             ActivityTask(
                 code=secrets.token_hex(4),
-                title=str(item.get("title", "")).strip() or "Задание",
+                title=str(item.get("title", "")).strip() or "Task",
                 description=str(item.get("description", "")).strip(),
                 burn_kcal=float(item.get("burn_kcal", 0)),
             )

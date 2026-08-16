@@ -98,12 +98,12 @@ async def _notify_user(
         analysis_text = await cached_llm_call(cache, key=cache_key, compute=compute)
 
     text = (
-        "⏰ <b>Пора обновить вес</b>\n\n"
-        "Прошла неделя с последнего обновления — нажмите «Мои данные» → «Обновить вес», "
-        "чтобы норма калорий оставалась точной."
+        "⏰ <b>Time to update your weight</b>\n\n"
+        "It's been a week since your last update — tap “My data” → “Update weight” "
+        "to keep your calorie budget accurate."
     )
     if analysis_text:
-        text += f"\n\n<b>Анализ вашей недели:</b>\n{analysis_text}"
+        text += f"\n\n<b>Your week in review:</b>\n{analysis_text}"
 
     await bot.send_message(telegram_user_id, text)
     logger.info(f"Weekly reminder sent telegram_user_id={telegram_user_id}")
